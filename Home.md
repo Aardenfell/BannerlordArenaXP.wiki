@@ -107,8 +107,4 @@ This repository is for personal reference and documentation of the modification 
 #### Download <a name="download"></a>
 
 - [Virus Total](https://www.virustotal.com/gui/file/ee1400b43930433d58e7e924501d9b9788e6f054b7c7d22e82f35a45c296e188?nocache=1)
-- [Release](https://github.com/Aardenfell/M-BIIarenaXP/releases/tag/1)
-
----
-
-Feel free to adjust and expand upon this template as needed for your project documentation on GitHub Wiki!
+- [Release](https://github.com/Aardenfell/BannerlordArenaXP/releases/tag/1)
