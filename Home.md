@@ -39,7 +39,35 @@ Welcome to the BannerlordArenaXP project documentation! This modification enhanc
 We decompiled the `TaleWorlds.CampaignSystem.dll` using dnSpy to locate the relevant code for XP calculation in the Arena.
 
 ```csharp
-// Relevant code snippet here
+// Token: 0x06001537 RID: 5431 RVA: 0x00061F70 File Offset: 0x00060170
+		public override void GetXpFromHit(CharacterObject attackerTroop, CharacterObject captain, CharacterObject attackedTroop, PartyBase party, int damage, bool isFatal, CombatXpModel.MissionTypeEnum missionType, out int xpAmount)
+		{
+			int num = attackedTroop.MaxHitPoints();
+			MilitaryPowerModel militaryPowerModel = Campaign.Current.Models.MilitaryPowerModel;
+			float defaultTroopPower = militaryPowerModel.GetDefaultTroopPower(attackedTroop);
+			float defaultTroopPower2 = militaryPowerModel.GetDefaultTroopPower(attackerTroop);
+			float leaderModifier = 0f;
+			float contextModifier = 0f;
+			if (((party != null) ? party.MapEvent : null) != null)
+			{
+				contextModifier = militaryPowerModel.GetContextModifier(attackedTroop, party.Side, party.MapEvent.SimulationContext);
+				leaderModifier = party.MapEventSide.LeaderSimulationModifier;
+			}
+			float troopPower = militaryPowerModel.GetTroopPower(defaultTroopPower, leaderModifier, contextModifier);
+			float troopPower2 = militaryPowerModel.GetTroopPower(defaultTroopPower2, leaderModifier, contextModifier);
+			float num2 = 0.4f * (troopPower2 + 0.5f) * (troopPower + 0.5f) * (float)(MathF.Min(damage, num) + (isFatal ? num : 0));
+			num2 *= ((missionType == CombatXpModel.MissionTypeEnum.NoXp) ? 0f : ((missionType == CombatXpModel.MissionTypeEnum.PracticeFight) ? 0.0625f : ((missionType == CombatXpModel.MissionTypeEnum.Tournament) ? 0.33f : ((missionType == CombatXpModel.MissionTypeEnum.SimulationBattle) ? 0.9f : ((missionType == CombatXpModel.MissionTypeEnum.Battle) ? 1f : 1f)))));
+			ExplainedNumber explainedNumber = new ExplainedNumber(num2, false, null);
+			if (party != null)
+			{
+				this.GetBattleXpBonusFromPerks(party, ref explainedNumber, attackerTroop);
+			}
+			if (captain != null && captain.IsHero && captain.GetPerkValue(DefaultPerks.Leadership.InspiringLeader))
+			{
+				explainedNumber.AddFactor(DefaultPerks.Leadership.InspiringLeader.SecondaryBonus, DefaultPerks.Leadership.InspiringLeader.Name);
+			}
+			xpAmount = MathF.Round(explainedNumber.ResultNumber);
+		}
 ```
 
 ##### Hexadecimal Editing <a name="hexadecimal-editing"></a>
